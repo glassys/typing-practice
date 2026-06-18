@@ -4,7 +4,7 @@ import type { Session, Keystroke, MistakePattern, LessonProgress, CustomContent,
 export class TypingDB extends Dexie {
   sessions!: Table<Session, number>;
   keystrokes!: Table<Keystroke, number>;
-  mistakePatterns!: Table<MistakePattern, number>;
+  mistakePatterns!: Table<MistakePattern, string>;
   lessonProgress!: Table<LessonProgress, [string, string]>;
   customContents!: Table<CustomContent, number>;
   dailySummaries!: Table<DailySummary, string>;
@@ -14,7 +14,7 @@ export class TypingDB extends Dexie {
     this.version(1).stores({
       sessions: '++id, mode, type, startedAt',
       keystrokes: '++id, sessionId, isCorrect',
-      mistakePatterns: '++id, key, pattern, count',
+      mistakePatterns: '[pattern+key], count',
       lessonProgress: '[courseId+lessonId], courseId, status',
       customContents: '++id, language, createdAt',
       dailySummaries: 'date',

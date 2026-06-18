@@ -41,17 +41,13 @@ export class StorageManager {
   // ===== MistakePatterns =====
   async upsertMistakePattern(expected: string, typed: string, key: string): Promise<void> {
     const pattern = `${expected}→${typed}`;
-    const existing = await this.db.mistakePatterns
-      .filter(item => item.pattern === pattern && item.key === key)
-      .first();
-    if (existing) {
-      await this.db.mistakePatterns.update(existing.id!, {
-        count: existing.count + 1,
-        lastUpdated: Date.now(),
-      });
-    } else {
-      await this.db.mistakePatterns.add({ pattern, key, count: 1, lastUpdated: Date.now() });
-    }
+    const existing = await this.db.mistakePatterns.get({ pattern, key });
+    await this.db.mistakePatterns.put({
+      pattern,
+      key,
+      count: (existing?.count || 0) + 1,
+      lastUpdated: Date.now(),
+    });
   }
 
   async getAllMistakePatterns(): Promise<MistakePattern[]> {

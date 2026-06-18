@@ -35,9 +35,8 @@ export interface Keystroke {
 }
 
 export interface MistakePattern {
-  id?: number;
-  pattern: string;          // e.g. "th→te"
-  key: string;              // affected physical key
+  pattern: string;          // e.g. "th→te" (part of compound primary key)
+  key: string;              // affected physical key (part of compound primary key)
   count: number;
   lastUpdated: number;
 }
