@@ -55,11 +55,14 @@ export function useTypingSession({ targetText, mode, onSessionEnd }: UseTypingSe
       return;
     }
 
-    // For paused state, ignore non-Escape keys
-    if (currentState.status === 'paused' || currentState.status === 'idle') return;
+    // For paused state, ignore non-Escape keys. Idle state — first keystroke starts session.
+    if (currentState.status === 'paused') return;
 
-    // Prevent paste and handle printable characters
-    if (e.key.length === 1 || e.key === 'Enter' || e.key === 'Tab' || e.key === 'Backspace') {
+    // Ignore non-printable keys (Backspace, Tab, Enter, etc.)
+    if (e.key === 'Backspace' || e.key === 'Tab' || e.key === 'Enter') return;
+
+    // Handle printable characters
+    if (e.key.length === 1) {
       e.preventDefault();
       const newState = engineRef.current.handleKey(e.key);
       setState(newState);

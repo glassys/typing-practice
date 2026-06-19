@@ -42,7 +42,15 @@ export default function DashboardPage() {
           label="平均速度"
           value={todaySummary?.avgWpm ?? '--'}
           unit="WPM"
-          trend={trend.length >= 2 && trend[trend.length - 1].wpm > trend[trend.length - 2].wpm ? 'up' : 'stable'}
+          trend={
+            trend.length >= 2
+              ? trend[trend.length - 1].wpm > trend[trend.length - 2].wpm
+                ? 'up'
+                : trend[trend.length - 1].wpm < trend[trend.length - 2].wpm
+                  ? 'down'
+                  : 'stable'
+              : undefined
+          }
         />
         <StatCard
           label="正确率"
