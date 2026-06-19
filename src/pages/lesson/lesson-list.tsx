@@ -24,10 +24,8 @@ export function LessonList() {
   function getStatus(lesson: Lesson): string {
     const key = `${course!.id}:${lesson.id}`;
     const progress = lessonProgress.get(key);
-    // First lesson is always unlocked by default
-    if (lesson.order === 1 && !progress) return 'unlocked';
-    if (!progress || progress.status === 'locked') return 'locked';
-    if (progress.status === 'completed') return 'completed';
+    // All lessons are open — show completed status for finished ones
+    if (progress?.status === 'completed') return 'completed';
     return 'unlocked';
   }
 
