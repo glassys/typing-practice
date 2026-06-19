@@ -1,12 +1,14 @@
 import type { Course, ChallengeContent, CustomContent, TypingMode } from '../types';
 import { englishLessons } from '../data/english-lessons';
+import { pinyinLessons } from '../data/zh-pinyin-lessons';
 import { challengeContents } from '../data/challenge-content';
 
 export class ContentManager {
   /** 获取指定模式的课程 */
   static getCourse(mode: TypingMode): Course | null {
     if (mode === 'EN') return englishLessons;
-    // ZH and CODE lessons are v1.1
+    if (mode === 'ZH') return pinyinLessons;
+    // CODE lessons are v1.1
     return null;
   }
 

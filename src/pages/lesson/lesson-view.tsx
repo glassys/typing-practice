@@ -5,7 +5,7 @@ import type { Session, Keystroke } from '../../types';
 import { AnalysisEngine } from '../../core/analysis-engine';
 
 export function LessonView() {
-  const { currentLesson, endLesson } = useLessonStore();
+  const { currentLesson, courseMode, endLesson } = useLessonStore();
 
   if (!currentLesson) return null;
 
@@ -47,7 +47,7 @@ export function LessonView() {
       </div>
       <TypingArea
         targetText={currentLesson.content}
-        mode="EN"
+        mode={courseMode}
         sessionType="lesson"
         contentId={currentLesson.id}
         onSessionEnd={handleSessionEnd}

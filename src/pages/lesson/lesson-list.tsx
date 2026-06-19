@@ -1,13 +1,17 @@
 import { useEffect } from 'react';
 import { useLessonStore } from '../../stores/lesson-store';
-import type { Lesson } from '../../types';
+import type { Lesson, TypingMode } from '../../types';
 
 export function LessonList() {
-  const { course, lessonProgress, loadCourse, startLesson } = useLessonStore();
+  const { course, courseMode, lessonProgress, loadCourse, startLesson } = useLessonStore();
 
   useEffect(() => {
     loadCourse();
   }, [loadCourse]);
+
+  const handleModeSwitch = (mode: TypingMode) => {
+    loadCourse(mode);
+  };
 
   if (!course) {
     return (
@@ -20,6 +24,8 @@ export function LessonList() {
   function getStatus(lesson: Lesson): string {
     const key = `${course!.id}:${lesson.id}`;
     const progress = lessonProgress.get(key);
+    // First lesson is always unlocked by default
+    if (lesson.order === 1 && !progress) return 'unlocked';
     if (!progress || progress.status === 'locked') return 'locked';
     if (progress.status === 'completed') return 'completed';
     return 'unlocked';
@@ -29,6 +35,24 @@ export function LessonList() {
     <div>
       <h2 className="text-2xl font-medium">{course.title}</h2>
       <p className="mt-1 text-sm text-gray-400">{course.description}</p>
+
+      {/* Mode switcher */}
+      <div className="mt-4 flex gap-2">
+        {(['EN', 'ZH'] as TypingMode[]).map(m => (
+          <button
+            key={m}
+            onClick={() => handleModeSwitch(m)}
+            className={`rounded-md px-3 py-1.5 text-xs transition-colors ${
+              courseMode === m
+                ? 'bg-accent text-white'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400'
+            }`}
+          >
+            {m === 'EN' ? '英文' : '拼音'}
+          </button>
+        ))}
+      </div>
+
       <div className="mt-8 space-y-3">
         {course.lessons.map((lesson) => {
           const status = getStatus(lesson);

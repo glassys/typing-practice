@@ -64,6 +64,34 @@ export class TypingEngine {
     return this.getState();
   }
 
+  /** Undo the last keystroke. Returns to idle if at index 0. */
+  handleBackspace(): TypingState {
+    if (this.currentIndex === 0) return this.getState();
+    if (this.status === 'finished') return this.getState();
+
+    const lastKs = this.keystrokes.pop();
+    this.currentIndex--;
+
+    if (lastKs) {
+      if (lastKs.isCorrect) {
+        this.correctChars--;
+      } else {
+        this.errors--;
+        this.mistakeIndices.delete(this.currentIndex);
+      }
+    }
+
+    // If back to index 0, reset to idle
+    if (this.currentIndex === 0) {
+      this.status = 'idle';
+      this.startTime = null;
+      this.accumulatedMs = 0;
+      this.lastKeyTime = null;
+    }
+
+    return this.getState();
+  }
+
   pause(): void {
     if (this.status === 'running') {
       // Capture the elapsed time so far into accumulatedMs

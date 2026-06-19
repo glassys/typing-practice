@@ -16,7 +16,13 @@ export function useTypingSession({ targetText, mode, onSessionEnd }: UseTypingSe
   const containerRef = useRef<HTMLDivElement>(null);
   const [isFocused, setIsFocused] = useState(false);
 
-  // Ref to keep latest state for stable callbacks
+  // Auto-focus container on mount so user can start typing immediately
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      containerRef.current?.focus();
+    }, 100);
+    return () => clearTimeout(timer);
+  }, []);
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -58,8 +64,16 @@ export function useTypingSession({ targetText, mode, onSessionEnd }: UseTypingSe
     // For paused state, ignore non-Escape keys. Idle state — first keystroke starts session.
     if (currentState.status === 'paused') return;
 
-    // Ignore non-printable keys (Backspace, Tab, Enter, etc.)
-    if (e.key === 'Backspace' || e.key === 'Tab' || e.key === 'Enter') return;
+    // Handle Backspace — undo last keystroke
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      const newState = engineRef.current.handleBackspace();
+      setState(newState);
+      return;
+    }
+
+    // Ignore other non-printable keys
+    if (e.key === 'Tab' || e.key === 'Enter') return;
 
     // Handle printable characters
     if (e.key.length === 1) {
