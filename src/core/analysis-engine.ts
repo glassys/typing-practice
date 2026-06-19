@@ -36,7 +36,6 @@ export class AnalysisEngine {
     const keys = top.map(w => w.key);
 
     // Generate practice text focusing on weak keys
-    const practiceChars = keys.join('');
     const suggestedContent = generatePracticeText(keys);
 
     return [{

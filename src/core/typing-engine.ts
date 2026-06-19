@@ -2,7 +2,7 @@ import type { TypingState, TypingMode, Keystroke, SessionStatus } from '../types
 
 export class TypingEngine {
   private targetText: string;
-  private mode: TypingMode;
+  // mode reserved for future mode-specific behavior
   private status: SessionStatus = 'idle';
   private currentIndex: number = 0;
   private correctChars: number = 0;
@@ -16,7 +16,7 @@ export class TypingEngine {
 
   constructor(targetText: string, mode: TypingMode) {
     this.targetText = targetText;
-    this.mode = mode;
+    void mode; // reserved for future mode-specific behavior
   }
 
   handleKey(key: string): TypingState {
