@@ -16,14 +16,29 @@ export function useTypingSession({ targetText, mode, sessionType, contentId, onS
   const containerRef = useRef<HTMLDivElement>(null);
   const [isFocused, setIsFocused] = useState(false);
 
+  // Ref to keep latest state for stable callbacks
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
+  // Ref to keep latest onSessionEnd for stable callbacks
+  const onSessionEndRef = useRef(onSessionEnd);
+  onSessionEndRef.current = onSessionEnd;
+
   // Reset engine when target text changes
   useEffect(() => {
+    // If there was an active session, notify the parent before discarding
+    const currentState = stateRef.current;
+    if (currentState.status === 'running' || currentState.status === 'paused') {
+      onSessionEndRef.current(currentState);
+    }
+
     engineRef.current = createTypingSession(targetText, mode);
     setState(engineRef.current.getState());
   }, [targetText, mode]);
 
   const handleKeydown = useCallback((e: KeyboardEvent) => {
-    if (state.status === 'finished') return;
+    const currentState = stateRef.current;
+    if (currentState.status === 'finished') return;
 
     // Ignore modifier-only keypresses
     if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
@@ -31,9 +46,9 @@ export function useTypingSession({ targetText, mode, sessionType, contentId, onS
     // Handle Escape for pause/resume
     if (e.key === 'Escape') {
       e.preventDefault();
-      if (state.status === 'running') {
+      if (currentState.status === 'running') {
         engineRef.current.pause();
-      } else if (state.status === 'paused') {
+      } else if (currentState.status === 'paused') {
         engineRef.current.resume();
       }
       setState(engineRef.current.getState());
@@ -41,7 +56,7 @@ export function useTypingSession({ targetText, mode, sessionType, contentId, onS
     }
 
     // For paused state, ignore non-Escape keys
-    if (state.status === 'paused' || state.status === 'idle') return;
+    if (currentState.status === 'paused' || currentState.status === 'idle') return;
 
     // Prevent paste and handle printable characters
     if (e.key.length === 1 || e.key === 'Enter' || e.key === 'Tab' || e.key === 'Backspace') {
@@ -50,10 +65,10 @@ export function useTypingSession({ targetText, mode, sessionType, contentId, onS
       setState(newState);
 
       if (newState.status === 'finished') {
-        onSessionEnd(newState);
+        onSessionEndRef.current(newState);
       }
     }
-  }, [state.status, onSessionEnd]);
+  }, []); // stable deps — reads state from ref
 
   useEffect(() => {
     const container = containerRef.current;
@@ -64,22 +79,25 @@ export function useTypingSession({ targetText, mode, sessionType, contentId, onS
   }, [handleKeydown, isFocused]);
 
   const handleFocus = () => setIsFocused(true);
-  const handleBlur = () => {
+
+  const handleBlur = useCallback(() => {
     setIsFocused(false);
-    if (state.status === 'running') {
+    const currentState = stateRef.current;
+    if (currentState.status === 'running') {
       engineRef.current.pause();
       setState(engineRef.current.getState());
     }
-  };
+  }, []); // stable — reads state from ref
 
-  const handleResume = () => {
+  const handleResume = useCallback(() => {
     containerRef.current?.focus();
-    if (state.status === 'paused') {
+    const currentState = stateRef.current;
+    if (currentState.status === 'paused') {
       engineRef.current.resume();
       setState(engineRef.current.getState());
     }
     setIsFocused(true);
-  };
+  }, []); // stable — reads state from ref
 
   return {
     state,
