@@ -4,6 +4,7 @@ import { ToastContainer } from './components/toast';
 import DashboardPage from './pages/dashboard';
 import LessonPage from './pages/lesson';
 import ChallengePage from './pages/challenge';
+import ImportPage from './pages/import';
 
 // Placeholder pages — will be replaced in later tasks
 function PlaceholderPage({ title }: { title: string }) {
@@ -22,7 +23,7 @@ export default function App() {
           <Route index element={<DashboardPage />} />
           <Route path="lesson" element={<LessonPage />} />
           <Route path="challenge" element={<ChallengePage />} />
-          <Route path="import" element={<PlaceholderPage title="自定义导入" />} />
+          <Route path="import" element={<ImportPage />} />
           <Route path="analytics" element={<PlaceholderPage title="分析中心" />} />
           <Route path="settings" element={<PlaceholderPage title="设置" />} />
         </Route>
