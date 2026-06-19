@@ -1,7 +1,28 @@
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { Layout } from './components/layout';
+
+// Placeholder pages — will be replaced in later tasks
+function PlaceholderPage({ title }: { title: string }) {
+  return (
+    <div className="flex h-96 items-center justify-center">
+      <p className="text-lg text-gray-400">{title} — 即将实现</p>
+    </div>
+  );
+}
+
 export default function App() {
   return (
-    <div className="flex h-screen items-center justify-center">
-      <h1 className="font-mono text-2xl">TypePractice</h1>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<PlaceholderPage title="仪表盘" />} />
+          <Route path="lesson" element={<PlaceholderPage title="系统教程" />} />
+          <Route path="challenge" element={<PlaceholderPage title="自由挑战" />} />
+          <Route path="import" element={<PlaceholderPage title="自定义导入" />} />
+          <Route path="analytics" element={<PlaceholderPage title="分析中心" />} />
+          <Route path="settings" element={<PlaceholderPage title="设置" />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
