@@ -10,7 +10,7 @@ interface UseTypingSessionOptions {
   onSessionEnd: (state: TypingState) => void;
 }
 
-export function useTypingSession({ targetText, mode, sessionType, contentId, onSessionEnd }: UseTypingSessionOptions) {
+export function useTypingSession({ targetText, mode, onSessionEnd }: UseTypingSessionOptions) {
   const engineRef = useRef(createTypingSession(targetText, mode));
   const [state, setState] = useState<TypingState>(engineRef.current.getState());
   const containerRef = useRef<HTMLDivElement>(null);
