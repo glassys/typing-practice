@@ -22,26 +22,30 @@ export const useDashboardStore = create<DashboardState>((set) => ({
 
   loadData: async () => {
     set({ loading: true });
-    const today = new Date().toISOString().slice(0, 10);
+    try {
+      const today = new Date().toISOString().slice(0, 10);
 
-    const allSessions = await storageManager.getAllSessions(200);
-    const allKeystrokes = await storageManager.getAllKeystrokes();
+      const allSessions = await storageManager.getAllSessions(200);
+      const allKeystrokes = await storageManager.getAllKeystrokes();
 
-    // Today summary
-    const todayStart = new Date(today).getTime();
-    const tomorrowStart = todayStart + 86400000;
-    const todaySessions = allSessions.filter(
-      s => s.startedAt >= todayStart && s.startedAt < tomorrowStart
-    );
-    const todaySummary = AnalysisEngine.buildDailySummary(todaySessions, today);
+      // Today summary
+      const todayStart = new Date(today).getTime();
+      const tomorrowStart = todayStart + 86400000;
+      const todaySessions = allSessions.filter(
+        s => s.startedAt >= todayStart && s.startedAt < tomorrowStart
+      );
+      const todaySummary = AnalysisEngine.buildDailySummary(todaySessions, today);
 
-    // Weaknesses
-    const weaknesses = AnalysisEngine.analyzeWeaknesses(allKeystrokes, allSessions);
-    const recommendations = AnalysisEngine.generateRecommendations(weaknesses);
+      // Weaknesses
+      const weaknesses = AnalysisEngine.analyzeWeaknesses(allKeystrokes, allSessions);
+      const recommendations = AnalysisEngine.generateRecommendations(weaknesses);
 
-    // Trend
-    const trend = AnalysisEngine.computeTrend(allSessions, 7);
+      // Trend
+      const trend = AnalysisEngine.computeTrend(allSessions, 7);
 
-    set({ todaySummary, weaknesses, recommendations, trend, loading: false });
+      set({ todaySummary, weaknesses, recommendations, trend, loading: false });
+    } catch {
+      set({ loading: false });
+    }
   },
 }));
