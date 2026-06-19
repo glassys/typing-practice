@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Layout } from './components/layout';
+import { ToastContainer } from './components/toast';
 
 // Placeholder pages — will be replaced in later tasks
 function PlaceholderPage({ title }: { title: string }) {
@@ -23,6 +24,7 @@ export default function App() {
           <Route path="settings" element={<PlaceholderPage title="设置" />} />
         </Route>
       </Routes>
+      <ToastContainer />
     </BrowserRouter>
   );
 }
