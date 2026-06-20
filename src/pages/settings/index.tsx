@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useSettingsStore } from '../../stores/settings-store';
 import { storageManager } from '../../core/storage-manager';
+import { SoundManager } from '../../core/sound-manager';
 import { useToastStore } from '../../components/toast';
 import { Modal } from '../../components/modal';
 import type { ThemeMode, KeyboardLayout } from '../../types';
@@ -12,6 +13,12 @@ export default function SettingsPage() {
   } = useSettingsStore();
   const toast = useToastStore((s) => s.show);
   const [showClearModal, setShowClearModal] = useState(false);
+
+  // Sync SoundManager settings on mount
+  useEffect(() => {
+    SoundManager.setEnabled(soundEnabled);
+    SoundManager.setVolume(soundVolume);
+  }, []);
 
   async function handleExport() {
     const data = {
@@ -99,7 +106,10 @@ export default function SettingsPage() {
             <input
               type="checkbox"
               checked={soundEnabled}
-              onChange={(e) => setSoundEnabled(e.target.checked)}
+              onChange={(e) => {
+                setSoundEnabled(e.target.checked);
+                SoundManager.setEnabled(e.target.checked);
+              }}
               className="h-4 w-4 rounded border-gray-300 text-accent focus:ring-accent"
             />
             <span className="text-sm">启用打字音效</span>
@@ -113,7 +123,11 @@ export default function SettingsPage() {
                 max="1"
                 step="0.1"
                 value={soundVolume}
-                onChange={(e) => setSoundVolume(parseFloat(e.target.value))}
+                onChange={(e) => {
+                  const vol = parseFloat(e.target.value);
+                  setSoundVolume(vol);
+                  SoundManager.setVolume(vol);
+                }}
                 className="h-1 w-32 accent-accent"
               />
               <span className="text-xs text-gray-400">{Math.round(soundVolume * 100)}%</span>

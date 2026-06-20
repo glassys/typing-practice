@@ -1,5 +1,6 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { createTypingSession } from '../core/typing-engine';
+import { SoundManager } from '../core/sound-manager';
 import type { TypingState, TypingMode, SessionType, TypingEngineOptions } from '../types';
 
 interface UseTypingSessionOptions {
@@ -82,7 +83,14 @@ export function useTypingSession({ targetText, mode, engineOptions, onSessionEnd
       const newState = engineRef.current.handleKey(e.key);
       setState(newState);
 
+      if (newState.lastKeystroke?.isCorrect) {
+        SoundManager.playKeypress();
+      } else if (newState.lastKeystroke) {
+        SoundManager.playError();
+      }
+
       if (newState.status === 'finished') {
+        SoundManager.playComplete();
         onSessionEndRef.current(newState);
       }
     }
