@@ -3,7 +3,7 @@ import { useLessonStore } from '../../stores/lesson-store';
 import type { Lesson, TypingMode } from '../../types';
 
 export function LessonList() {
-  const { course, courseMode, lessonProgress, loadCourse, startLesson } = useLessonStore();
+  const { course, courseMode, zhCourseId, lessonProgress, loadCourse, startLesson } = useLessonStore();
 
   useEffect(() => {
     loadCourse();
@@ -50,6 +50,28 @@ export function LessonList() {
           </button>
         ))}
       </div>
+
+      {/* ZH mode sub-tabs: 全拼 / 小鹤双拼 */}
+      {courseMode === 'ZH' && (
+        <div className="mt-3 flex gap-2">
+          {[
+            { id: 'zh-pinyin', label: '全拼' },
+            { id: 'zh-shuangpin-xiaohe', label: '小鹤双拼' },
+          ].map(opt => (
+            <button
+              key={opt.id}
+              onClick={() => loadCourse('ZH', opt.id)}
+              className={`rounded-md px-3 py-1.5 text-xs transition-colors ${
+                zhCourseId === opt.id
+                  ? 'bg-accent text-white'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="mt-8 space-y-3">
         {course.lessons.map((lesson) => {

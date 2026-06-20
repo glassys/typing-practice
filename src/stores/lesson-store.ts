@@ -10,8 +10,9 @@ interface LessonState {
   lessonProgress: Map<string, LessonProgress>;
   viewingResult: boolean;
   lastResult: { wpm: number; accuracy: number } | null;
+  zhCourseId: string; // 'zh-pinyin' | 'zh-shuangpin-xiaohe'
 
-  loadCourse: (mode?: TypingMode) => Promise<void>;
+  loadCourse: (mode?: TypingMode, zhCourseId?: string) => Promise<void>;
   startLesson: (lesson: Lesson) => void;
   endLesson: (wpm: number, accuracy: number) => Promise<void>;
   resetResult: () => void;
@@ -24,17 +25,19 @@ export const useLessonStore = create<LessonState>((set, get) => ({
   lessonProgress: new Map(),
   viewingResult: false,
   lastResult: null,
+  zhCourseId: 'zh-pinyin',
 
-  loadCourse: async (mode?: TypingMode) => {
+  loadCourse: async (mode?: TypingMode, zhCourseId?: string) => {
     const targetMode = mode || get().courseMode;
-    const course = ContentManager.getCourse(targetMode);
+    const targetZhCourse = zhCourseId || get().zhCourseId;
+    const course = ContentManager.getCourse(targetMode, targetZhCourse);
     if (!course) return;
     const progressList = await storageManager.getAllLessonProgress();
     const progressMap = new Map<string, LessonProgress>();
     for (const p of progressList) {
       progressMap.set(`${p.courseId}:${p.lessonId}`, p);
     }
-    set({ course, courseMode: targetMode, lessonProgress: progressMap });
+    set({ course, courseMode: targetMode, zhCourseId: targetZhCourse, lessonProgress: progressMap });
   },
 
   startLesson: (lesson) => {

@@ -1,13 +1,17 @@
 import type { Course, ChallengeContent, CustomContent, TypingMode } from '../types';
 import { englishLessons } from '../data/english-lessons';
 import { pinyinLessons } from '../data/zh-pinyin-lessons';
+import { shpLessons } from '../data/shp-lessons';
 import { challengeContents } from '../data/challenge-content';
 
 export class ContentManager {
   /** 获取指定模式的课程 */
-  static getCourse(mode: TypingMode): Course | null {
+  static getCourse(mode: TypingMode, courseId?: string): Course | null {
     if (mode === 'EN') return englishLessons;
-    if (mode === 'ZH') return pinyinLessons;
+    if (mode === 'ZH') {
+      if (courseId === 'zh-shuangpin-xiaohe') return shpLessons;
+      return pinyinLessons; // default for ZH
+    }
     // CODE lessons are v1.1
     return null;
   }
