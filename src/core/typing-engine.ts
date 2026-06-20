@@ -1,9 +1,4 @@
-import type { TypingState, TypingMode, Keystroke, SessionStatus } from '../types';
-
-export interface TypingEngineOptions {
-  timeLimitSeconds?: number;
-  wordLimit?: number;
-}
+import type { TypingState, TypingMode, Keystroke, SessionStatus, TypingEngineOptions } from '../types';
 
 export class TypingEngine {
   private targetText: string;

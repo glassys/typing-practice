@@ -1,17 +1,18 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { createTypingSession } from '../core/typing-engine';
-import type { TypingState, TypingMode, SessionType } from '../types';
+import type { TypingState, TypingMode, SessionType, TypingEngineOptions } from '../types';
 
 interface UseTypingSessionOptions {
   targetText: string;
   mode: TypingMode;
   sessionType: SessionType;
   contentId: string;
+  engineOptions?: TypingEngineOptions;
   onSessionEnd: (state: TypingState) => void;
 }
 
-export function useTypingSession({ targetText, mode, onSessionEnd }: UseTypingSessionOptions) {
-  const engineRef = useRef(createTypingSession(targetText, mode));
+export function useTypingSession({ targetText, mode, engineOptions, onSessionEnd }: UseTypingSessionOptions) {
+  const engineRef = useRef(createTypingSession(targetText, mode, engineOptions));
   const [state, setState] = useState<TypingState>(engineRef.current.getState());
   const containerRef = useRef<HTMLDivElement>(null);
   const [isFocused, setIsFocused] = useState(false);
@@ -38,9 +39,9 @@ export function useTypingSession({ targetText, mode, onSessionEnd }: UseTypingSe
       onSessionEndRef.current(currentState);
     }
 
-    engineRef.current = createTypingSession(targetText, mode);
+    engineRef.current = createTypingSession(targetText, mode, engineOptions);
     setState(engineRef.current.getState());
-  }, [targetText, mode]);
+  }, [targetText, mode, engineOptions]);
 
   const handleKeydown = useCallback((e: KeyboardEvent) => {
     const currentState = stateRef.current;

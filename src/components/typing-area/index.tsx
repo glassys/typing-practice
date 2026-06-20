@@ -8,6 +8,7 @@ export function TypingArea(config: TypingAreaConfig) {
       mode: config.mode,
       sessionType: config.sessionType,
       contentId: config.contentId,
+      engineOptions: config.engineOptions,
       onSessionEnd: (s) => {
         config.onSessionEnd(
           {

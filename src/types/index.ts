@@ -101,11 +101,18 @@ export interface ChallengeContent {
 
 // ========== TypingArea Props ==========
 
+export interface TypingEngineOptions {
+  timeLimitSeconds?: number;
+  wordLimit?: number;
+}
+
 export interface TypingAreaConfig {
   targetText: string;
   mode: TypingMode;
   sessionType: SessionType;
   contentId: string;
+  challengeMode?: ChallengeMode;              // NEW
+  engineOptions?: TypingEngineOptions;         // NEW — passed through to engine
   onSessionEnd: (session: Session, keystrokes: Keystroke[]) => void;
   onPause?: () => void;
   onResume?: () => void;
