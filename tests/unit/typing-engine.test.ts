@@ -112,6 +112,105 @@ describe('TypingEngine', () => {
     });
   });
 
+  describe('getWordCount', () => {
+    it('should count correct words separated by spaces', () => {
+      const engine = createTypingSession('a b c', 'EN');
+      engine.handleKey('a');
+      engine.handleKey(' ');
+      engine.handleKey('b');
+      expect(engine.getWordCount()).toBe(1); // only 'a' is a complete word
+      engine.handleKey(' ');
+      expect(engine.getWordCount()).toBe(2); // 'b' now complete
+    });
+
+    it('should count words separated by newlines', () => {
+      const engine = createTypingSession('hello\nworld', 'EN');
+      engine.handleKey('h');
+      engine.handleKey('e');
+      engine.handleKey('l');
+      engine.handleKey('l');
+      engine.handleKey('o');
+      engine.handleKey('\n');
+      expect(engine.getWordCount()).toBe(1);
+    });
+  });
+
+  describe('time limit', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    it('should finish when time limit is reached', () => {
+      const engine = createTypingSession('hello world test', 'EN', { timeLimitSeconds: 2 });
+      engine.handleKey('h'); // starts timer
+      vi.advanceTimersByTime(500);
+      engine.handleKey('e');
+      // Not yet expired — 2s not passed
+      expect(engine.getState().status).toBe('running');
+      // Advance past 2 seconds, next keystroke should trigger finish
+      vi.advanceTimersByTime(1600);
+      const state = engine.handleKey('l');
+      expect(state.status).toBe('finished');
+      expect(state.elapsedMs).toBeGreaterThanOrEqual(2000);
+    });
+
+    it('should finish exactly when time limit expires during typing', () => {
+      const engine = createTypingSession('abc', 'EN', { timeLimitSeconds: 1 });
+      engine.handleKey('a');
+      vi.advanceTimersByTime(1100);
+      const state = engine.handleKey('b');
+      expect(state.status).toBe('finished');
+      expect(state.currentIndex).toBe(2); // 'b' was still registered
+    });
+  });
+
+  describe('word limit', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    it('should finish when word limit is reached', () => {
+      const engine = createTypingSession('one two three four five', 'EN', { wordLimit: 2 });
+      engine.handleKey('o');
+      engine.handleKey('n');
+      engine.handleKey('e');
+      engine.handleKey(' '); // word 1 complete
+      engine.handleKey('t');
+      engine.handleKey('w');
+      engine.handleKey('o');
+      engine.handleKey(' '); // word 2 complete → should finish
+      expect(engine.getState().status).toBe('finished');
+      expect(engine.getWordCount()).toBe(2);
+    });
+
+    it('should count final word without trailing space', () => {
+      const engine = createTypingSession('hello world', 'EN', { wordLimit: 2 });
+      engine.handleKey('h');
+      engine.handleKey('e');
+      engine.handleKey('l');
+      engine.handleKey('l');
+      engine.handleKey('o');
+      engine.handleKey(' ');
+      engine.handleKey('w');
+      engine.handleKey('o');
+      engine.handleKey('r');
+      engine.handleKey('l');
+      const state = engine.handleKey('d'); // last char, word complete
+      expect(state.status).toBe('finished');
+      expect(engine.getWordCount()).toBe(2);
+    });
+  });
+
+  describe('backward compatible (no options)', () => {
+    it('should behave as before when no options are passed', () => {
+      const engine = createTypingSession('abc', 'EN');
+      engine.handleKey('a');
+      engine.handleKey('b');
+      engine.handleKey('c');
+      expect(engine.getState().status).toBe('finished');
+    });
+  });
+
   describe('Code mode', () => {
     it('should handle special characters', () => {
       const engine = createTypingSession('{()}[]', 'CODE');

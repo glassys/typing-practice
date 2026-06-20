@@ -1,7 +1,13 @@
 import type { TypingState, TypingMode, Keystroke, SessionStatus } from '../types';
 
+export interface TypingEngineOptions {
+  timeLimitSeconds?: number;
+  wordLimit?: number;
+}
+
 export class TypingEngine {
   private targetText: string;
+  private options: TypingEngineOptions;
   // mode reserved for future mode-specific behavior
   private status: SessionStatus = 'idle';
   private currentIndex: number = 0;
@@ -13,9 +19,14 @@ export class TypingEngine {
   private keystrokes: Keystroke[] = [];
   private mistakeIndices: Set<number> = new Set();
   private lastKeyTime: number | null = null;
+  /** 正确键入的完整单词数（以空格/换行为分隔） */
+  private wordCount: number = 0;
+  /** 上一个被计为"完成单词"的字符索引，避免重复计数 */
+  private lastWordEndIndex: number = -1;
 
-  constructor(targetText: string, mode: TypingMode) {
+  constructor(targetText: string, mode: TypingMode, options?: TypingEngineOptions) {
     this.targetText = targetText;
+    this.options = options || {};
     void mode; // reserved for future mode-specific behavior
   }
 
@@ -49,6 +60,13 @@ export class TypingEngine {
 
     if (isCorrect) {
       this.correctChars++;
+      // Check word boundary: space, newline, or reached end of text
+      if (key === ' ' || key === '\n' || this.currentIndex + 1 >= this.targetText.length) {
+        if (this.currentIndex > this.lastWordEndIndex) {
+          this.wordCount++;
+          this.lastWordEndIndex = this.currentIndex;
+        }
+      }
     } else {
       this.errors++;
       this.mistakeIndices.add(this.currentIndex);
@@ -56,6 +74,28 @@ export class TypingEngine {
 
     this.currentIndex++;
 
+    // Check time limit (after registering current keystroke)
+    if (this.options.timeLimitSeconds && this.startTime) {
+      const elapsed = this.accumulatedMs + (Date.now() - this.startTime);
+      if (elapsed >= this.options.timeLimitSeconds * 1000) {
+        this.status = 'finished';
+        if (this.startTime) {
+          this.accumulatedMs += Date.now() - this.startTime;
+        }
+        return this.getState();
+      }
+    }
+
+    // Check word limit
+    if (this.options.wordLimit && this.wordCount >= this.options.wordLimit) {
+      this.status = 'finished';
+      if (this.startTime) {
+        this.accumulatedMs += Date.now() - this.startTime;
+      }
+      return this.getState();
+    }
+
+    // Natural end of text
     if (this.currentIndex >= this.targetText.length) {
       this.status = 'finished';
       this.accumulatedMs += Date.now() - this.startTime!;
@@ -87,6 +127,8 @@ export class TypingEngine {
       this.startTime = null;
       this.accumulatedMs = 0;
       this.lastKeyTime = null;
+      this.wordCount = 0;
+      this.lastWordEndIndex = -1;
     }
 
     return this.getState();
@@ -134,6 +176,10 @@ export class TypingEngine {
     };
   }
 
+  getWordCount(): number {
+    return this.wordCount;
+  }
+
   private getElapsedMs(): number {
     if (!this.startTime) return 0;
     if (this.status === 'paused' || this.status === 'finished') {
@@ -144,6 +190,10 @@ export class TypingEngine {
   }
 }
 
-export function createTypingSession(targetText: string, mode: TypingMode): TypingEngine {
-  return new TypingEngine(targetText, mode);
+export function createTypingSession(
+  targetText: string,
+  mode: TypingMode,
+  options?: TypingEngineOptions
+): TypingEngine {
+  return new TypingEngine(targetText, mode, options);
 }
