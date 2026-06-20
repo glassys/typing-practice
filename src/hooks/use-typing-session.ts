@@ -124,5 +124,6 @@ export function useTypingSession({ targetText, mode, engineOptions, onSessionEnd
     handleFocus,
     handleBlur,
     handleResume,
+    engineRef,
   };
 }

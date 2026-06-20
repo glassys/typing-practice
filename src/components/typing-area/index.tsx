@@ -1,8 +1,15 @@
 import { useTypingSession } from '../../hooks/use-typing-session';
 import type { TypingAreaConfig } from '../../types';
 
+function formatTime(ms: number): string {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const min = Math.floor(totalSec / 60);
+  const sec = totalSec % 60;
+  return `${min}:${sec.toString().padStart(2, '0')}`;
+}
+
 export function TypingArea(config: TypingAreaConfig) {
-  const { state, containerRef, isFocused, handleFocus, handleBlur, handleResume } =
+  const { state, containerRef, isFocused, handleFocus, handleBlur, handleResume, engineRef } =
     useTypingSession({
       targetText: config.targetText,
       mode: config.mode,
@@ -81,6 +88,29 @@ export function TypingArea(config: TypingAreaConfig) {
 
       {/* Live stats */}
       <div className="mt-4 flex items-center justify-center gap-8 text-sm text-gray-400">
+        {/* Challenge mode indicator */}
+        {config.challengeMode === 'timed' && config.engineOptions?.timeLimitSeconds && (
+          <span>
+            <span className="font-mono text-lg font-medium text-text-light dark:text-text-dark">
+              {formatTime(config.engineOptions.timeLimitSeconds * 1000 - state.elapsedMs)}
+            </span>
+          </span>
+        )}
+        {config.challengeMode === 'fixed' && config.engineOptions?.wordLimit && (
+          <span>
+            <span className="font-mono text-lg font-medium text-text-light dark:text-text-dark">
+              {engineRef.current?.getWordCount() ?? 0}/{config.engineOptions.wordLimit}
+            </span>{' '}
+            词
+          </span>
+        )}
+        {config.challengeMode === 'endless' && (
+          <span>
+            <span className="font-mono text-lg font-medium text-text-light dark:text-text-dark">
+              {formatTime(state.elapsedMs)}
+            </span>
+          </span>
+        )}
         <span>
           <span className="font-mono text-lg font-medium text-text-light dark:text-text-dark">{state.wpm}</span> WPM
         </span>
